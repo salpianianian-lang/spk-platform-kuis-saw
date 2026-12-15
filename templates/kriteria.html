@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block judul %}Kriteria &amp; Bobot{% endblock %}{% block sub %}Atur kriteria penilaian dan pastikan total bobot tepat 1,00{% endblock %}
+{% block isi %}<form method="post"><input type="hidden" name="csrf" value="{{session.csrf}}">
+<div class="baris" style="justify-content:flex-end"><a class="btn garis" href="?tambah=1">+ Tambah</a><button class="btn">Simpan</button></div>
+{% set sah=(total-1)|abs < 0.0001 %}<p class="pesan {{'sah' if sah}}"><b>{{'✔ Total Bobot Valid' if sah else 'Total bobot belum valid'}}: {{total|d2}}</b><br>Jumlah bobot kriteria harus 1,00 sesuai syarat metode SAW.</p>
+<div class="kartu tabel"><table><tr><th>Kode</th><th>Nama Kriteria</th><th>Jenis</th><th>Bobot (wj)</th><th>Aksi</th></tr>
+{% for k in kri + ([{'id_kriteria':'baru','kode':'','nama_kriteria':'','jenis':'benefit','bobot':0}] if tambah else []) %}{% set i=k.id_kriteria %}
+<tr><td style="width:100px"><input class="{{'polos' if i!='baru'}}" name="kode_{{i}}" value="{{k.kode}}" placeholder="Kode"></td><td><input id="nama{{i}}" class="{{'polos' if i!='baru'}}" name="nama_{{i}}" value="{{k.nama_kriteria}}" placeholder="Nama kriteria"></td>
+<td><select name="jenis_{{i}}">{% for j in ['benefit','cost'] %}<option value="{{j}}" {{'selected' if k.jenis==j}}>{{j|capitalize}}</option>{% endfor %}</select></td>
+<td style="width:110px"><input name="bobot_{{i}}" value="{{k.bobot|d2}}"></td>
+<td style="white-space:nowrap">{% if i!='baru' %}<button type="button" class="ikon" onclick="document.getElementById('nama{{i}}').focus()" title="Ubah">✏️</button><button class="ikon" name="hapus" value="{{i}}" title="Hapus">🗑️</button>{% endif %}</td></tr>{% endfor %}
+<tr class="sorot"><td colspan="3">Total Bobot (Harus 1,00)</td><td colspan="2">{{total|d2}}</td></tr></table></div></form>{% endblock %}

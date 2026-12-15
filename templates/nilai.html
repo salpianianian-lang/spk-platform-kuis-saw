@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block judul %}Data Nilai{% endblock %}{% block sub %}Matriks penilaian alternatif terhadap kriteria (skala 1-5, rata-rata 43 responden){% endblock %}
+{% block isi %}<form method="post"><input type="hidden" name="csrf" value="{{session.csrf}}">
+<div class="baris"><span class="chip">Skala Penilaian: 1,0000 - 5,0000</span><span><button class="btn garis" name="simpan">Simpan</button> <button class="btn" name="hitung">Hitung SAW</button></span></div>
+<div class="kartu tabel"><table><tr><th>Alternatif</th>{% for k in kri %}<th>{{k.kode}} ({{k.bobot|d2}})</th>{% endfor %}</tr>
+{% for a in alt %}<tr><td><span class="chip">{{a.kode}}</span> <b>{{a.nama_platform}}</b></td>{% for k in kri %}{% set n=x.get((a.id_alternatif,k.id_kriteria)) %}
+<td><input inputmode="decimal" required name="n_{{a.id_alternatif}}_{{k.id_kriteria}}" value="{{n|d4 if n is not none}}"></td>{% endfor %}</tr>{% endfor %}</table></div></form>
+<small>Keterangan: {% for k in kri %}{{k.kode}} {{k.nama_kriteria}}{{', ' if not loop.last}}{% endfor %}.</small>{% endblock %}

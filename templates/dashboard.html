@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block judul %}Dashboard{% endblock %}{% block sub %}Ringkasan evaluasi pemilihan platform kuis interaktif metode SAW{% endblock %}
+{% block isi %}<div class="grid">
+<div class="kartu">Alternatif<span class="angka">{{n_alt}}</span><small>Platform kuis interaktif</small></div>
+<div class="kartu">Kriteria<span class="angka">{{kri|length}}</span><small>{{'Seluruhnya bertipe Benefit' if kri|selectattr('jenis','equalto','cost')|list|length==0 else 'Benefit dan Cost'}}</small></div>
+<div class="kartu">Responden<span class="angka">{{responden}}</span><small>Mahasiswa penilai</small></div>
+<div class="kartu kuning">Peringkat 1<span class="angka">{{d.ranking[0].nama_platform if d else '-'}}</span><small>{% if d %}Skor preferensi: {{d.v[d.ranking[0].id_alternatif]|d4}}{% endif %}</small></div></div>
+{% if err %}<p class="pesan">{{err}}</p>{% else %}<div class="kartu"><b>Grafik Batang Nilai Preferensi (Vi)</b><br><small>Perbandingan skor akhir metode SAW</small>
+<div style="display:flex;gap:16px;align-items:flex-end;margin-top:14px">{% for a in d.ranking %}{% set s=d.v[a.id_alternatif] %}
+<div style="flex:1;text-align:center"><small>{{s|d4}}</small><div style="height:{{(s*180)|round}}px;max-width:44px;margin:4px auto;border-radius:8px 8px 0 0;background:{{'#a16207' if loop.first else '#4338ca'}}"></div><b>{{a.nama_platform}}</b><br><small>{{a.kode}} · #{{loop.index}}</small></div>{% endfor %}</div></div>{% endif %}
+<div class="grid"><a class="kartu" href="{{url_for('perhitungan')}}"><b>Proses Perhitungan SAW →</b><br><small>Matriks X, Normalisasi R, dan Nilai Preferensi</small></a>
+<a class="kartu" href="{{url_for('hasil')}}"><b>Hasil &amp; Rekomendasi →</b><br><small>Tabel peringkat lengkap dan catatan guru</small></a></div>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block judul %}Hasil &amp; Rekomendasi{% endblock %}{% block sub %}Peringkat akhir platform kuis interaktif berdasarkan nilai preferensi SAW{% endblock %}
+{% block isi %}{% if err %}<p class="pesan">{{err}}</p>{% else %}{% set j=d.ranking[0] %}
+<div class="baris noprint" style="justify-content:flex-end"><a class="btn garis" href="{{url_for('hasil_csv')}}">Unduh CSV (Excel)</a><button class="btn" onclick="window.print()">Cetak / Simpan PDF</button></div>
+<div class="kartu kuning baris"><div><span class="chip">Rekomendasi Peringkat #1</span><span class="angka">🏆 {{j.nama_platform}} ({{j.kode}})</span>Nilai ternormalisasi tertinggi pada: {{d.unggul|join(', ') or '-'}}.</div><div>Nilai Preferensi<span class="angka">{{d.v[j.id_alternatif]|d4}}</span></div></div>
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start"><div class="kartu tabel" style="flex:3 1 380px"><table><tr><th>Peringkat</th><th>Kode</th><th>Platform</th><th>Nilai Preferensi</th></tr>
+{% for a in d.ranking %}<tr class="{{'juara' if loop.first}}"><td>{{'★ ' if loop.first}}{{loop.index}}</td><td>{{a.kode}}</td><td><b>{{a.nama_platform}}</b></td><td>{{d.v[a.id_alternatif]|d4}}</td></tr>{% endfor %}</table></div>
+<div class="kartu" style="flex:2 1 260px"><b>Grafik Batang Skor SAW</b>{% for a in d.ranking %}{% set s=d.v[a.id_alternatif] %}<div class="baris" style="margin:12px 0 3px"><small>{{loop.index}}. {{a.nama_platform}}</small><small>{{s|d4}}</small></div>
+<div style="height:10px;border-radius:5px;width:{{s*100}}%;background:{{'#a16207' if loop.first else '#4338ca'}}"></div>{% endfor %}</div></div>
+<p class="pesan">ⓘ Catatan: Rekomendasi sistem, keputusan akhir tetap pada guru.</p>{% endif %}{% endblock %}

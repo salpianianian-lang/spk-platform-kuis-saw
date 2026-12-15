@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block judul %}Verifikasi{% endblock %}{% block sub %}Perbandingan Vi aplikasi dengan perhitungan manual pada laporan{% endblock %}
+{% block isi %}{% if err %}<p class="pesan">{{err}}</p>{% else %}<div class="kartu tabel"><table><tr><th>Alternatif</th><th>Vi aplikasi</th><th>Vi manual</th><th>Selisih</th><th>Status</th></tr>
+{% for a in d.alt if a.kode in manual %}{% set v=d.v[a.id_alternatif]|round(4) %}{% set s=(v-manual[a.kode])|abs %}
+<tr><td><b>{{a.kode}} {{a.nama_platform}}</b></td><td>{{v|d4}}</td><td>{{manual[a.kode]|d4}}</td><td>{{s|d4}}</td><td>{{'Sesuai' if s < 0.00005 else 'Tidak sesuai'}}</td></tr>{% endfor %}</table></div>
+<small>Nilai manual berlaku untuk data dan bobot awal. Jika data diubah, status dapat menjadi tidak sesuai.</small>{% endif %}{% endblock %}

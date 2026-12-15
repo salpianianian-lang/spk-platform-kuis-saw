@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block judul %}Proses Perhitungan{% endblock %}{% block sub %}Tahapan Simple Additive Weighting (SAW) dalam 3 langkah{% endblock %}
+{% block isi %}{% if err %}<p class="pesan">{{err}}</p>{% else %}
+{% set tahap=[('Matriks X','Matriks keputusan awal'),('Normalisasi R','rij = xij / max xj (cost: min xj / xij)'),('Nilai Preferensi','Vi = Σ wj × rij')] %}
+<div class="grid">{% for j,s in tahap %}<a href="?langkah={{loop.index}}" class="kartu" {% if langkah==loop.index %}style="background:#4338ca;color:#fff"{% endif %}><b>{{loop.index}}. {{j}}</b><br>{{s}}</a>{% endfor %}</div>
+<div class="kartu tabel"><table><tr><th>Alternatif</th>{% for k in d.kri %}<th>{{k.kode}}</th>{% endfor %}{% if langkah==3 %}<th>Vi</th>{% endif %}</tr>
+{% for a in d.alt %}<tr><td><b>{{a.kode}} {{a.nama_platform}}</b></td>{% for k in d.kri %}{% set c=(a.id_alternatif,k.id_kriteria) %}
+<td>{% if langkah==1 %}{{d.x[c]|d4}}{% elif langkah==2 %}{{d.r[c]|d4}}{% else %}{{(k.bobot|float * d.r[c])|d4}}{% endif %}</td>{% endfor %}{% if langkah==3 %}<td><b>{{d.v[a.id_alternatif]|d4}}</b></td>{% endif %}</tr>{% endfor %}
+{% if langkah==1 %}<tr class="sorot"><td>Nilai acuan (max; cost: min)</td>{% for k in d.kri %}<td>{{d.acuan[k.id_kriteria]|d4}}</td>{% endfor %}</tr>{% endif %}</table></div>
+<div class="baris">{% if langkah>1 %}<a class="btn garis" href="?langkah={{langkah-1}}">← Langkah Sebelumnya</a>{% else %}<span></span>{% endif %}
+{% if langkah<3 %}<a class="btn" href="?langkah={{langkah+1}}">Lanjut ke {{tahap[langkah][0]}} →</a>{% else %}<a class="btn" href="{{url_for('hasil')}}">Lihat Hasil →</a>{% endif %}</div>{% endif %}{% endblock %}

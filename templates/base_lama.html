@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPK Kuis - Metode SAW</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Plus Jakarta Sans","Segoe UI",sans-serif;background:#f8f9fd;color:#1c1b33;display:flex;min-height:100vh}
+a{text-decoration:none;color:inherit}aside{width:240px;flex:none;background:#fff;border-right:1px solid #e3e4f0;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;gap:10px;align-items:center;margin-bottom:18px}.logo i{background:#4338ca;color:#fff;border-radius:10px;padding:7px 9px;font-style:normal}small{color:#64748b}
+aside nav a{display:block;padding:10px 14px;border-radius:9px;margin-bottom:3px}aside nav a.on{background:#4338ca;color:#fff;font-weight:700}
+.profil{margin-top:auto;border-top:1px solid #e3e4f0;padding-top:12px}
+.isi{flex:1;min-width:0}header{background:#fff;border-bottom:1px solid #e3e4f0;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:20px;margin:0}
+main{padding:28px}.chip{display:inline-block;background:#e8eafd;border-radius:7px;padding:3px 11px;font-size:12px;font-weight:700}.kuning{background:#fef08a}
+.kartu{background:#fff;border:1px solid #e3e4f0;border-radius:12px;padding:18px;margin-bottom:18px;overflow-x:auto}.tabel{padding:0}
+table{width:100%;border-collapse:collapse}th{background:#f1f3fb;font-size:12px}th,td{padding:13px 16px;text-align:left;border-bottom:1px solid #e8e9f3}
+tr.sorot{background:#eef1fd;font-weight:700}tr.juara{background:#fef9c3}
+input,select{font:inherit;padding:7px 9px;border:1px solid #cfd1e6;border-radius:6px;background:#fff;color:inherit;width:100%;min-width:72px}input.polos{border-color:transparent;background:transparent}input.polos:focus{border-color:#4338ca;background:#fff}
+.btn{font:inherit;font-weight:700;padding:9px 16px;border:1px solid #4338ca;border-radius:8px;background:#4338ca;color:#fff;cursor:pointer;display:inline-block}.btn.garis{background:#fff;color:#1c1b33;border-color:#cfd1e6}
+.ikon{border:0;background:none;cursor:pointer;font-size:16px;padding:3px 6px}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:18px}.grid .kartu{margin:0}.angka{font-size:28px;font-weight:700;display:block}
+.pesan{background:#fef9c3;border:1px solid #eab308;border-radius:9px;padding:11px 15px}.sah{background:#dcfce7;border-color:#22c55e}
+@media(max-width:800px){body{display:block}aside{width:auto}main,header{padding:14px}}
+@media print{aside,.noprint{display:none}body{background:#fff;display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<aside><div class="logo"><i>🎓</i><div><b>SPK Kuis</b><br><small>Metode SAW</small></div></div>
+<nav>{% for ep,ik,label in [('dashboard','▦','Dashboard'),('alternatif','⠿','Data Alternatif'),('kriteria','☷','Kriteria & Bobot'),('nilai','▤','Data Nilai'),('perhitungan','▣','Proses Perhitungan'),('hasil','🏆','Hasil & Rekomendasi'),('verifikasi','✔','Verifikasi')] %}
+<a href="{{url_for(ep)}}" class="{{'on' if request.endpoint==ep}}">{{ik}}&nbsp; {{label}}</a>{% endfor %}</nav>
+<div class="profil"><b>Guru &amp; Admin</b><br><small>Pengguna sistem</small></div></aside>
+<div class="isi"><header><div><h1>{% block judul %}{% endblock %}</h1><small>{% block sub %}{% endblock %}</small></div>
+<div><span class="chip">Tahun Ajaran 2026/2027</span> <span class="chip kuning">Guru &amp; Admin</span></div></header>
+<main>{% for m in get_flashed_messages() %}<p class="pesan">{{m}}</p>{% endfor %}{% block isi %}{% endblock %}</main></div>
+<script>
+document.querySelectorAll('form').forEach(f => {
+  const bobot = f.querySelectorAll('input[name^=bobot_]');
+  const nilai = f.querySelectorAll('input[name^=n_]');
+  if (!bobot.length && !nilai.length) return;
+  const angka = i => Number(i.value.trim().replace(',', '.'));
+  const info = bobot.length ? f.querySelector('p.pesan') : f.appendChild(document.createElement('p'));
+  const tombol = f.querySelectorAll('button.btn');
+  f.addEventListener('input', () => {
+    let salah = false, teks = '';
+    if (bobot.length) {
+      const total = [...bobot].reduce((t, i) => t + angka(i), 0);
+      salah = !(Math.abs(total - 1) < 0.0001);
+      teks = 'Total bobot: ' + total.toFixed(2).replace('.', ',') + (salah ? ' (harus 1,00)' : ' (valid)');
+    } else {
+      nilai.forEach(i => {
+        const x = !(angka(i) >= 1 && angka(i) <= 5);
+        i.style.borderColor = x ? '#dc2626' : '';
+        i.style.background = x ? '#fee2e2' : '';
+        salah = salah || x;
+      });
+      if (salah) teks = 'Nilai harus diisi dalam rentang 1 sampai 5.';
+    }
+    info.textContent = teks;
+    info.style.cssText = salah ? 'background:#fee2e2;border:1px solid #dc2626;padding:11px;border-radius:9px' : '';
+    tombol.forEach(b => { b.disabled = salah; b.style.opacity = salah ? .5 : 1; });
+  });
+});
+</script>
+</body></html>

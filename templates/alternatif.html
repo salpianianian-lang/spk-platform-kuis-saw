@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block judul %}Data Alternatif{% endblock %}{% block sub %}Kelola daftar platform kuis interaktif yang dinilai dalam sistem{% endblock %}
+{% block isi %}<div class="baris"><span>Menampilkan <b>{{alt|length}}</b> alternatif platform kuis interaktif.</span><a class="btn" href="?form=baru">+ Tambah Alternatif</a></div>
+{% if form=='baru' or pilih %}<form method="post" class="kartu grid"><input type="hidden" name="csrf" value="{{session.csrf}}"><input type="hidden" name="id" value="{{pilih.id_alternatif if pilih}}">
+<input name="kode" placeholder="Kode" value="{{pilih.kode if pilih}}" required><input name="nama" placeholder="Nama platform" value="{{pilih.nama_platform if pilih}}" required><input name="deskripsi" placeholder="Deskripsi" value="{{pilih.deskripsi if pilih}}">
+<div><button class="btn">Simpan</button> <a class="btn garis" href="{{url_for('alternatif')}}">Batal</a></div></form>{% endif %}
+<form method="post" class="kartu tabel"><input type="hidden" name="csrf" value="{{session.csrf}}"><table><tr><th>Kode</th><th>Nama Platform</th><th>Deskripsi</th><th>Aksi</th></tr>
+{% for a in alt %}<tr><td><span class="chip">{{a.kode}}</span></td><td><b>{{a.nama_platform}}</b></td><td><small>{{a.deskripsi}}</small></td>
+<td style="white-space:nowrap"><a class="ikon" href="?form={{a.id_alternatif}}" title="Ubah">✏️</a><button class="ikon" name="hapus" value="{{a.id_alternatif}}" title="Hapus">🗑️</button></td></tr>{% endfor %}</table></form>{% endblock %}
